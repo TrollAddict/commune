@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libxrandr-dev libxcursor-dev libxi-dev libudev-dev \
+            libfreetype-dev libharfbuzz-dev libflac-dev libvorbis-dev libgl1-mesa-dev libegl1-mesa-dev
+      - run: cmake --preset linux-release
+      - run: cmake --build --preset linux-release
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+      - run: cmake --preset windows-release
+      - run: cmake --build --preset windows-release
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: commune-windows
+          path: build/windows-release/bin/
